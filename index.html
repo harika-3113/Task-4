@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Management System</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      font-family:'Poppins', sans-serif;
+      min-height:100vh;
+
+      background:
+      radial-gradient(circle at top left,#ff9a9e 0%,transparent 25%),
+      radial-gradient(circle at bottom right,#a18cd1 0%,transparent 25%),
+      linear-gradient(135deg,#141e30,#243b55);
+
+      display:flex;
+      justify-content:center;
+      align-items:center;
+
+      padding:30px;
+      overflow-x:hidden;
+    }
+
+    /* Container */
+
+    .container{
+      width:100%;
+      max-width:1050px;
+
+      background:rgba(255,255,255,0.12);
+      backdrop-filter:blur(20px);
+
+      border:1px solid rgba(255,255,255,0.2);
+
+      padding:35px;
+      border-radius:25px;
+
+      box-shadow:
+      0 10px 40px rgba(0,0,0,0.35),
+      inset 0 0 20px rgba(255,255,255,0.08);
+
+      animation:fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(20px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    h1{
+      text-align:center;
+      font-size:2.3rem;
+      margin-bottom:35px;
+
+      background:linear-gradient(90deg,#00dbde,#fc00ff);
+
+      -webkit-background-clip:text;
+      background-clip:text;
+      -webkit-text-fill-color:transparent;
+
+      letter-spacing:1px;
+      font-weight:700;
+    }
+
+    /* Form */
+
+    form{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:25px;
+      margin-bottom:35px;
+    }
+
+    .input-box{
+      display:flex;
+      flex-direction:column;
+    }
+
+    label{
+      margin-bottom:10px;
+      font-weight:600;
+      color:#fff;
+      letter-spacing:0.5px;
+    }
+
+    input{
+      padding:14px 16px;
+
+      border:2px solid rgba(255,255,255,0.15);
+
+      border-radius:14px;
+
+      outline:none;
+
+      background:rgba(255,255,255,0.12);
+
+      color:white;
+
+      font-size:15px;
+
+      transition:0.35s ease;
+
+      box-shadow:
+      inset 0 0 10px rgba(255,255,255,0.05);
+    }
+
+    input::placeholder{
+      color:#d9d9d9;
+    }
+
+    input:focus{
+      border-color:#00f5ff;
+
+      box-shadow:
+      0 0 15px rgba(0,245,255,0.6),
+      inset 0 0 10px rgba(255,255,255,0.1);
+
+      transform:translateY(-2px);
+    }
+
+    .error{
+      color:#ffb3b3;
+      font-size:13px;
+      margin-top:6px;
+      font-weight:500;
+    }
+
+    /* Button */
+
+    .btn{
+      background:linear-gradient(135deg,#00dbde,#fc00ff);
+
+      color:white;
+
+      border:none;
+
+      padding:14px;
+
+      border-radius:14px;
+
+      cursor:pointer;
+
+      transition:0.35s ease;
+
+      font-size:16px;
+      font-weight:600;
+
+      letter-spacing:0.5px;
+
+      box-shadow:
+      0 8px 20px rgba(252,0,255,0.35);
+    }
+
+    .btn:hover{
+      transform:translateY(-3px) scale(1.02);
+
+      box-shadow:
+      0 12px 28px rgba(0,219,222,0.45);
+    }
+
+    .btn:active{
+      transform:scale(0.98);
+    }
+
+    /* Table */
+
+    .table-container{
+      width:100%;
+      overflow-x:auto;
+      border-radius:18px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+
+      background:rgba(255,255,255,0.08);
+
+      backdrop-filter:blur(10px);
+
+      box-shadow:
+      0 10px 25px rgba(0,0,0,0.25);
+
+      border-radius:18px;
+      overflow:hidden;
+    }
+
+    thead{
+      background:linear-gradient(90deg,#00c6ff,#0072ff);
+      color:white;
+    }
+
+    th{
+      padding:18px;
+      font-size:15px;
+      letter-spacing:0.5px;
+    }
+
+    td{
+      padding:16px;
+      text-align:center;
+
+      color:#fff;
+
+      border-bottom:1px solid rgba(255,255,255,0.08);
+
+      transition:0.3s ease;
+    }
+
+    tbody tr:hover{
+      background:rgba(255,255,255,0.12);
+    }
+
+    /* Delete Button */
+
+    .delete-btn{
+      background:linear-gradient(135deg,#ff416c,#ff4b2b);
+
+      color:white;
+
+      border:none;
+
+      padding:10px 16px;
+
+      border-radius:10px;
+
+      cursor:pointer;
+
+      font-weight:600;
+
+      transition:0.3s ease;
+
+      box-shadow:
+      0 6px 15px rgba(255,75,43,0.35);
+    }
+
+    .delete-btn:hover{
+      transform:translateY(-2px);
+
+      box-shadow:
+      0 10px 20px rgba(255,65,108,0.45);
+    }
+
+    /* No Data Message */
+
+    #noDataMessage{
+      text-align:center;
+      color:white;
+      margin-top:20px;
+      font-size:18px;
+      font-weight:600;
+      opacity:0.8;
+    }
+
+    /* Mobile Responsive */
+
+    @media(max-width:768px){
+
+      body{
+        padding:12px;
+        align-items:flex-start;
+      }
+
+      .container{
+        padding:20px;
+        border-radius:18px;
+      }
+
+      h1{
+        font-size:1.6rem;
+        line-height:1.4;
+      }
+
+      form{
+        grid-template-columns:1fr;
+        gap:18px;
+      }
+
+      input{
+        padding:12px;
+        font-size:14px;
+      }
+
+      .btn{
+        width:100% !important;
+      }
+
+      table{
+        min-width:100%;
+      }
+
+      th,td{
+        padding:10px;
+        font-size:12px;
+      }
+
+      .delete-btn{
+        padding:8px 12px;
+        font-size:12px;
+      }
+
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <h1>👩‍🎓 Student Management System</h1>
+
+    <!-- Form -->
+
+    <form id="studentForm">
+
+      <div class="input-box">
+        <label>Student Name</label>
+        <input type="text" id="name" placeholder="Enter Name">
+        <span class="error" id="nameError"></span>
+      </div>
+
+      <div class="input-box">
+        <label>Age</label>
+        <input type="number" id="age" placeholder="Enter Age">
+        <span class="error" id="ageError"></span>
+      </div>
+
+      <div class="input-box">
+        <label>Course</label>
+        <input type="text" id="course" placeholder="Enter Course">
+        <span class="error" id="courseError"></span>
+      </div>
+
+      <!-- Center Button -->
+
+      <div
+      style="
+      grid-column:1/-1;
+      display:flex;
+      justify-content:center;
+      ">
+
+        <button
+        type="submit"
+        class="btn"
+        style="
+        width:100%;
+        max-width:350px;
+        ">
+
+          Add Student
+
+        </button>
+
+      </div>
+
+    </form>
+
+    <!-- Table -->
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>S.No</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Course</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="tableBody">
+
+        </tbody>
+
+      </table>
+
+      <!-- No Data Message -->
+
+      <p id="noDataMessage">
+        No Student Data Available
+      </p>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    let students = [];
+
+    // Form Submit
+
+    document.getElementById("studentForm")
+    .addEventListener("submit", function(e){
+
+      e.preventDefault();
+
+      const name =
+      document.getElementById("name").value.trim();
+
+      const age =
+      document.getElementById("age").value.trim();
+
+      const course =
+      document.getElementById("course").value.trim();
+
+      // Error Elements
+
+      const nameError =
+      document.getElementById("nameError");
+
+      const ageError =
+      document.getElementById("ageError");
+
+      const courseError =
+      document.getElementById("courseError");
+
+      // Clear Errors
+
+      nameError.innerHTML = "";
+      ageError.innerHTML = "";
+      courseError.innerHTML = "";
+
+      // Regex
+
+      const nameRegex = /^[A-Za-z ]{3,20}$/;
+      const courseRegex = /^[A-Za-z ]{2,20}$/;
+
+      let isValid = true;
+
+      // Validation
+
+      if(!nameRegex.test(name)){
+        nameError.innerHTML =
+        "Enter valid name";
+        isValid = false;
+      }
+
+      if(age < 5 || age > 100){
+        ageError.innerHTML =
+        "Age must be between 5-100";
+        isValid = false;
+      }
+
+      if(!courseRegex.test(course)){
+        courseError.innerHTML =
+        "Enter valid course";
+        isValid = false;
+      }
+
+      if(!isValid){
+        return;
+      }
+
+      // Student Object
+
+      const student = {
+        name,
+        age,
+        course
+      };
+
+      // Add to Array
+
+      students.push(student);
+
+      // Display Students
+
+      displayStudents();
+
+      // Reset Form
+
+      document.getElementById("studentForm").reset();
+
+    });
+
+    // Display Function
+
+    function displayStudents(){
+
+      const tableBody =
+      document.getElementById("tableBody");
+
+      const noDataMessage =
+      document.getElementById("noDataMessage");
+
+      tableBody.innerHTML = "";
+
+      // Show/Hide Message
+
+      if(students.length === 0){
+
+        noDataMessage.style.display = "block";
+
+      }else{
+
+        noDataMessage.style.display = "none";
+
+      }
+
+      // Display Students
+
+      students.map((student,index)=>{
+
+        tableBody.innerHTML += `
+
+          <tr>
+
+            <td>${index + 1}</td>
+
+            <td>${student.name}</td>
+
+            <td>${student.age}</td>
+
+            <td>${student.course}</td>
+
+            <td>
+
+              <button
+              class="delete-btn"
+              onclick="deleteStudent(${index})">
+
+                Delete
+
+              </button>
+
+            </td>
+
+          </tr>
+
+        `;
+
+      });
+
+    }
+
+    // Delete Function
+
+    function deleteStudent(index){
+
+      students.splice(index,1);
+
+      displayStudents();
+
+    }
+
+    // Initial Call
+
+    displayStudents();
+
+  </script>
+
+</body>
+</html>
